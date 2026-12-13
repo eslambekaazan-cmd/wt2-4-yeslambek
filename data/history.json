@@ -1,0 +1,31 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "input": {
+      "initialAmount": 1000,
+      "monthlyTopUp": 100,
+      "annualRate": 12,
+      "months": 2,
+      "capitalization": "monthly"
+    },
+    "result": {
+      "finalBalance": 1221.1,
+      "totalContributed": 1200,
+      "interestEarned": 21.1,
+      "schedule": [
+        {
+          "month": 1,
+          "interest": 10,
+          "balance": 1110
+        },
+        {
+          "month": 2,
+          "interest": 11.1,
+          "balance": 1221.1
+        }
+      ]
+    },
+    "createdAt": "2026-12-13T00:00:00.000Z",
+    "owner": "Ayazhan Yeslambek, Student ID 253610"
+  }
+]

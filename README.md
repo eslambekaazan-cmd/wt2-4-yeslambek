@@ -163,14 +163,10 @@ from accepting unnecessarily large requests.
 
 ## Screenshots
 
-### Deposit Calculator Form
 ![Form](screenshots/form.png)
 
-### Calculation Result
 ![Result](screenshots/result.png)
 
-### Validation Error
 ![400 page](screenshots/error400.png)
 
-### Postman API Request
 ![Postman](screenshots/postman.png)
