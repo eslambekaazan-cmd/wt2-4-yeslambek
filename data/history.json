@@ -1,0 +1,30 @@
+[
+  {
+    "id": "866c44d5-5a9c-44dd-9a9f-e90ac77f0ec2",
+    "input": {
+      "initialAmount": 1000,
+      "monthlyTopUp": 100,
+      "annualRate": 12,
+      "months": 2,
+      "capitalization": "monthly"
+    },
+    "result": {
+      "finalBalance": 1221.1,
+      "totalContributed": 1200,
+      "interestEarned": 21.09999999999991,
+      "schedule": [
+        {
+          "month": 1,
+          "interest": 10,
+          "balance": 1110
+        },
+        {
+          "month": 2,
+          "interest": 11.1,
+          "balance": 1221.1
+        }
+      ]
+    },
+    "createdAt": "2026-12-13T15:28:45.176Z"
+  }
+]

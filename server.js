@@ -1,8 +1,71 @@
 import http from 'node:http';
+import { calculateDeposit } from './lib/calculator.js';
+import { validateInput } from './lib/validate.js';
+import { addEntry, getHistory, clearHistory } from './lib/storage.js';
+import { sendHtml, sendJson, parseQuery } from './lib/http-utils.js';
 
 const PORT = process.env.PORT || 3000;
 
-const server = http.createServer((req, res) => {
+async function apiCalculate(req, res, url) {
+  const check = validateInput(parseQuery(url));
+
+  if (!check.ok) {
+    return sendJson(res, 400, { error: 'ValidationError', details: check.errors });
+  }
+
+  const result = calculateDeposit(check.values);
+  await addEntry(check.values, result);
+
+  sendJson(res, 200, { input: check.values, result, calculatedAt: new Date().toISOString() });
+}
+
+async function apiHistory(req, res, url) {
+  const { limit: rawLimit } = parseQuery(url);
+  let limit = 20;
+
+  if (rawLimit !== undefined) {
+    limit = Number(rawLimit);
+
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      return sendJson(res, 400, {
+        error: 'ValidationError',
+        details: { limit: 'Limit must be a whole number between 1 and 100' },
+      });
+    }
+  }
+
+  sendJson(res, 200, await getHistory(limit));
+}
+
+async function apiClearHistory(req, res) {
+  await clearHistory();
+  res.writeHead(204);
+  res.end();
+}
+
+const routes = new Map([
+  ['GET /api/calculate', apiCalculate],
+  ['GET /api/history', apiHistory],
+  ['DELETE /api/history', apiClearHistory],
+]);
+
+function allowedMethods(pathname) {
+  return [...routes.keys()]
+    .filter((key) => key.split(' ')[1] === pathname)
+    .map((key) => key.split(' ')[0]);
+}
+
+function sendError(res, pathname, status, message, headers = {}) {
+  if (pathname.startsWith('/api/')) {
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...headers });
+    return res.end(JSON.stringify({ error: message }));
+  }
+
+  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', ...headers });
+  res.end(`<h1>${status} ${message}</h1><p><a href="/">Back to the form</a></p>`);
+}
+
+const server = http.createServer(async (req, res) => {
   const start = process.hrtime.bigint();
 
   res.on('finish', () => {
@@ -10,8 +73,30 @@ const server = http.createServer((req, res) => {
     console.log(`${new Date().toISOString()} ${req.method} ${req.url} ${res.statusCode} ${ms.toFixed(1)}ms`);
   });
 
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end('<h1>Hello from my server</h1>');
+  const url = new URL(req.url, 'http://localhost');
+  const handler = routes.get(`${req.method} ${url.pathname}`);
+
+  try {
+    if (handler) {
+      return await handler(req, res, url);
+    }
+
+    const allowed = allowedMethods(url.pathname);
+
+    if (allowed.length > 0) {
+      return sendError(res, url.pathname, 405, 'Method Not Allowed', { Allow: allowed.join(', ') });
+    }
+
+    return sendError(res, url.pathname, 404, 'Not Found');
+
+  } catch (err) {
+    console.error(err);
+
+    if (res.headersSent) return res.end();
+    if (err.status === 413) return sendError(res, url.pathname, 413, 'Payload Too Large');
+
+    sendError(res, url.pathname, 500, 'Internal Server Error');
+  }
 });
 
 server.listen(PORT, () => {
