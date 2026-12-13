@@ -1,6 +1,6 @@
 [
   {
-    "id": "866c44d5-5a9c-44dd-9a9f-e90ac77f0ec2",
+    "id": "00000000-0000-4000-8000-000000000001",
     "input": {
       "initialAmount": 1000,
       "monthlyTopUp": 100,
@@ -11,7 +11,7 @@
     "result": {
       "finalBalance": 1221.1,
       "totalContributed": 1200,
-      "interestEarned": 21.09999999999991,
+      "interestEarned": 21.1,
       "schedule": [
         {
           "month": 1,
@@ -25,39 +25,7 @@
         }
       ]
     },
-    "createdAt": "2026-12-13T15:28:45.176Z"
-  },
-  {
-    "id": "f4b3346b-2cd0-4da6-9fb3-2eaedc9ee3a3",
-    "input": {
-      "initialAmount": 100000,
-      "monthlyTopUp": 10000,
-      "annualRate": 12,
-      "months": 3,
-      "capitalization": "monthly"
-    },
-    "result": {
-      "finalBalance": 133331.1,
-      "totalContributed": 130000,
-      "interestEarned": 3331.100000000006,
-      "schedule": [
-        {
-          "month": 1,
-          "interest": 1000,
-          "balance": 111000
-        },
-        {
-          "month": 2,
-          "interest": 1110,
-          "balance": 122110
-        },
-        {
-          "month": 3,
-          "interest": 1221.1000000000001,
-          "balance": 133331.1
-        }
-      ]
-    },
-    "createdAt": "2026-12-13T15:39:47.875Z"
+    "createdAt": "2026-12-13T00:00:00.000Z",
+    "owner": "Ayazhan Yeslambek, Student ID 253610"
   }
 ]
