@@ -26,5 +26,38 @@
       ]
     },
     "createdAt": "2026-12-13T15:28:45.176Z"
+  },
+  {
+    "id": "f4b3346b-2cd0-4da6-9fb3-2eaedc9ee3a3",
+    "input": {
+      "initialAmount": 100000,
+      "monthlyTopUp": 10000,
+      "annualRate": 12,
+      "months": 3,
+      "capitalization": "monthly"
+    },
+    "result": {
+      "finalBalance": 133331.1,
+      "totalContributed": 130000,
+      "interestEarned": 3331.100000000006,
+      "schedule": [
+        {
+          "month": 1,
+          "interest": 1000,
+          "balance": 111000
+        },
+        {
+          "month": 2,
+          "interest": 1110,
+          "balance": 122110
+        },
+        {
+          "month": 3,
+          "interest": 1221.1000000000001,
+          "balance": 133331.1
+        }
+      ]
+    },
+    "createdAt": "2026-12-13T15:39:47.875Z"
   }
 ]

@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { calculateDeposit } from './lib/calculator.js';
 import { validateInput } from './lib/validate.js';
 import { addEntry, getHistory, clearHistory } from './lib/storage.js';
-import { sendHtml, sendJson, parseQuery } from './lib/http-utils.js';
-import { renderForm } from './lib/views.js';
+import { sendHtml, sendJson, parseQuery, readBody } from './lib/http-utils.js';
+import { renderForm, renderResult, renderAbout } from './lib/views.js';
 
 const PORT = process.env.PORT || 3000;
 
@@ -55,9 +55,31 @@ async function pageStyle(req, res) {
   res.end(css);
 }
 
+async function pageCalculate(req, res) {
+  const body = await readBody(req);
+  const raw = Object.fromEntries(new URLSearchParams(body));
+  const check = validateInput(raw);
+
+  if (!check.ok) {
+    return sendHtml(res, 400, await renderForm({ values: raw, errors: check.errors }));
+  }
+
+  const result = calculateDeposit(check.values);
+  await addEntry(check.values, result);
+  const history = await getHistory(10);
+
+  sendHtml(res, 200, renderResult(check.values, result, history));
+}
+
+async function pageAbout(req, res) {
+  sendHtml(res, 200, renderAbout());
+}
+
 const routes = new Map([
   ['GET /', pageHome],
   ['GET /style.css', pageStyle],
+  ['POST /calculate', pageCalculate],
+  ['GET /about', pageAbout],
   ['GET /api/calculate', apiCalculate],
   ['GET /api/history', apiHistory],
   ['DELETE /api/history', apiClearHistory],
