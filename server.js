@@ -1,8 +1,10 @@
 import http from 'node:http';
+import { readFile } from 'node:fs/promises';
 import { calculateDeposit } from './lib/calculator.js';
 import { validateInput } from './lib/validate.js';
 import { addEntry, getHistory, clearHistory } from './lib/storage.js';
 import { sendHtml, sendJson, parseQuery } from './lib/http-utils.js';
+import { renderForm } from './lib/views.js';
 
 const PORT = process.env.PORT || 3000;
 
@@ -43,7 +45,19 @@ async function apiClearHistory(req, res) {
   res.end();
 }
 
+async function pageHome(req, res) {
+  sendHtml(res, 200, await renderForm());
+}
+
+async function pageStyle(req, res) {
+  const css = await readFile(new URL('./public/style.css', import.meta.url));
+  res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+  res.end(css);
+}
+
 const routes = new Map([
+  ['GET /', pageHome],
+  ['GET /style.css', pageStyle],
   ['GET /api/calculate', apiCalculate],
   ['GET /api/history', apiHistory],
   ['DELETE /api/history', apiClearHistory],

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deposit calculator</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>Deposit calculator</h1>
+    <form method="POST" action="/calculate">
+      <label for="initialAmount">Initial amount (KZT)</label>
+      <input id="initialAmount" name="initialAmount" type="number" required min="0" max="1000000000" step="0.01" value="{{initialAmount}}">
+      <span class="error">{{err_initialAmount}}</span>
+
+      <label for="monthlyTopUp">Monthly top-up (KZT)</label>
+      <input id="monthlyTopUp" name="monthlyTopUp" type="number" required min="0" max="1000000000" step="0.01" value="{{monthlyTopUp}}">
+      <span class="error">{{err_monthlyTopUp}}</span>
+
+      <label for="annualRate">Annual rate (%)</label>
+      <input id="annualRate" name="annualRate" type="number" required min="0" max="100" step="0.01" value="{{annualRate}}">
+      <span class="error">{{err_annualRate}}</span>
+
+      <label for="months">Months</label>
+      <input id="months" name="months" type="number" required min="1" max="600" step="1" value="{{months}}">
+      <span class="error">{{err_months}}</span>
+
+      <label for="capitalization">Capitalization</label>
+      <select id="capitalization" name="capitalization" required>
+        <option value="monthly" {{sel_monthly}}>Monthly</option>
+        <option value="none" {{sel_none}}>None</option>
+      </select>
+      <span class="error">{{err_capitalization}}</span>
+
+      <button type="submit">Calculate</button>
+    </form>
+    <p><a href="/about">About</a></p>
+  </main>
+  <footer>Ayazhan Yeslambek · Student ID:253610 </footer>
+</body>
+</html>
