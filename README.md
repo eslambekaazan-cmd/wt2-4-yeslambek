@@ -160,3 +160,13 @@ This makes the server code easier to organize and allows
 
 I limited the request body size to 10 KB to prevent the server
 from accepting unnecessarily large requests.
+
+## Screenshots
+
+![Form](screenshots/form.png)
+
+![Result](screenshots/result.png)
+
+![400 page](screenshots/error400.png)
+
+![Postman](screenshots/postman.png)
