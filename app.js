@@ -7,6 +7,7 @@ import { errorHandler } from './middlewares/error-handler.js';
 import transactionsRouter from './routes/transactions.routes.js';
 import apiRouter from './routes/api.routes.js';
 import pagesRouter from './routes/pages.routes.js';
+import calculatorRouter from './routes/calculator.routes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -23,6 +24,7 @@ app.use(logger);
 
 app.use('/', pagesRouter);
 app.use('/transactions', transactionsRouter);
+app.use('/calculator', calculatorRouter);
 app.use('/api', apiRouter);
 
 app.use(notFound);
