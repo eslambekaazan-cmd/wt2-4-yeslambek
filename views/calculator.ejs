@@ -1,0 +1,79 @@
+<%- include('partials/header', { title }) %>
+
+<h1>Deposit Calculator</h1>
+
+<form action="/calculator" method="GET">
+
+  <label for="initialAmount">Initial Amount (KZT)</label>
+  <input id="initialAmount" name="initialAmount" type="number" min="0" max="1000000000" step="any" value="<%= values.initialAmount ?? '' %>" required>
+  <% if (errors.initialAmount) { %>
+    <p class="field-error"><%= errors.initialAmount %></p>
+  <% } %>
+
+  <label for="monthlyTopUp">Monthly Top-up (KZT)</label>
+  <input id="monthlyTopUp" name="monthlyTopUp" type="number" min="0" max="1000000000" step="any" value="<%= values.monthlyTopUp ?? '' %>" required>
+  <% if (errors.monthlyTopUp) { %>
+    <p class="field-error"><%= errors.monthlyTopUp %></p>
+  <% } %>
+
+  <label for="annualRate">Annual Interest Rate (%)</label>
+  <input id="annualRate" name="annualRate" type="number" min="0" max="100" step="any" value="<%= values.annualRate ?? '' %>" required>
+  <% if (errors.annualRate) { %>
+    <p class="field-error"><%= errors.annualRate %></p>
+  <% } %>
+
+  <label for="months">Period (Months)</label>
+  <input id="months" name="months" type="number" min="1" max="600" step="1" value="<%= values.months ?? '' %>" required>
+  <% if (errors.months) { %>
+    <p class="field-error"><%= errors.months %></p>
+  <% } %>
+
+  <label for="capitalization">Capitalization</label>
+  <select id="capitalization" name="capitalization" required>
+    <option value="monthly" <%= values.capitalization === 'monthly' ? 'selected' : '' %>>Monthly</option>
+    <option value="none" <%= values.capitalization === 'none' ? 'selected' : '' %>>None</option>
+  </select>
+  <% if (errors.capitalization) { %>
+    <p class="field-error"><%= errors.capitalization %></p>
+  <% } %>
+
+  <button type="submit">Calculate</button>
+
+</form>
+
+<% if (result) { %>
+
+  <h2>Calculation Result</h2>
+
+  <section class="transaction-details">
+    <p><strong>Final Balance:</strong> <%= result.finalBalance.toFixed(2) %> KZT</p>
+    <p><strong>Total Contributed:</strong> <%= result.totalContributed.toFixed(2) %> KZT</p>
+    <p><strong>Interest Earned:</strong> <%= result.interestEarned.toFixed(2) %> KZT</p>
+  </section>
+
+  <h2>Monthly Schedule</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Interest</th>
+          <th>Balance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const row of result.schedule) { %>
+          <tr>
+            <td><%= row.month %></td>
+            <td><%= row.interest.toFixed(2) %></td>
+            <td><%= row.balance.toFixed(2) %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+<% } %>
+
+<%- include('partials/footer') %>
