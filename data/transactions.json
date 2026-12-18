@@ -1,11 +1,101 @@
 [
-  { "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a01", "amount": 450000, "type": "income", "category": "salary", "date": "2026-12-01", "currency": "KZT", "note": "December salary", "createdAt": "2026-12-01T09:00:00.000Z", "updatedAt": "2026-12-01T09:00:00.000Z" },
-  { "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a02", "amount": 180000, "type": "expense", "category": "rent", "date": "2026-12-03", "currency": "KZT", "note": "Apartment rent for December", "createdAt": "2026-12-03T09:00:00.000Z", "updatedAt": "2026-12-03T09:00:00.000Z" },
-  { "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a03", "amount": 12500.5, "type": "expense", "category": "food", "date": "2026-12-05", "currency": "KZT", "note": "Groceries at Magnum", "createdAt": "2026-12-05T09:00:00.000Z", "updatedAt": "2026-12-05T09:00:00.000Z" },
-  { "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a04", "amount": 3500, "type": "expense", "category": "transport", "date": "2026-12-06", "currency": "KZT", "note": "Monthly bus card", "createdAt": "2026-12-06T09:00:00.000Z", "updatedAt": "2026-12-06T09:00:00.000Z" },
-  { "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a05", "amount": 120, "type": "income", "category": "freelance", "date": "2026-12-08", "currency": "USD", "note": "Logo design for a client", "createdAt": "2026-12-08T09:00:00.000Z", "updatedAt": "2026-12-08T09:00:00.000Z" },
-  { "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a06", "amount": 9900, "type": "expense", "category": "entertainment", "date": "2026-12-10", "currency": "KZT", "note": "Cinema and dinner", "createdAt": "2026-12-10T09:00:00.000Z", "updatedAt": "2026-12-10T09:00:00.000Z" },
-  { "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a07", "amount": 15000, "type": "expense", "category": "health", "date": "2026-12-12", "currency": "KZT", "note": "Dentist visit", "createdAt": "2026-12-12T09:00:00.000Z", "updatedAt": "2026-12-12T09:00:00.000Z" },
-  { "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a08", "amount": 50, "type": "income", "category": "gift", "date": "2026-12-14", "currency": "EUR", "note": "Birthday gift from relatives", "createdAt": "2026-12-14T09:00:00.000Z", "updatedAt": "2026-12-14T09:00:00.000Z" },
-  { "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a09", "amount": 2200, "type": "expense", "category": "food", "date": "2026-12-15", "currency": "KZT", "note": "Seed record: Ayazhan Yeslambek, Student ID 253610", "createdAt": "2026-12-15T09:00:00.000Z", "updatedAt": "2026-12-15T09:00:00.000Z" }
+  {
+    "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a01",
+    "amount": 450000,
+    "type": "income",
+    "category": "salary",
+    "date": "2026-12-01",
+    "currency": "KZT",
+    "note": "December salary",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z"
+  },
+  {
+    "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a02",
+    "amount": 180000,
+    "type": "expense",
+    "category": "rent",
+    "date": "2026-12-03",
+    "currency": "KZT",
+    "note": "Apartment rent for December",
+    "createdAt": "2026-12-03T09:00:00.000Z",
+    "updatedAt": "2026-12-03T09:00:00.000Z"
+  },
+  {
+    "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a03",
+    "amount": 12500.5,
+    "type": "expense",
+    "category": "food",
+    "date": "2026-12-05",
+    "currency": "KZT",
+    "note": "Groceries at Magnum",
+    "createdAt": "2026-12-05T09:00:00.000Z",
+    "updatedAt": "2026-12-05T09:00:00.000Z"
+  },
+  {
+    "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a04",
+    "amount": 3500,
+    "type": "expense",
+    "category": "transport",
+    "date": "2026-12-06",
+    "currency": "KZT",
+    "note": "Monthly bus card",
+    "createdAt": "2026-12-06T09:00:00.000Z",
+    "updatedAt": "2026-12-06T09:00:00.000Z"
+  },
+  {
+    "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a05",
+    "amount": 120,
+    "type": "income",
+    "category": "freelance",
+    "date": "2026-12-08",
+    "currency": "USD",
+    "note": "Logo design for a client",
+    "createdAt": "2026-12-08T09:00:00.000Z",
+    "updatedAt": "2026-12-08T09:00:00.000Z"
+  },
+  {
+    "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a06",
+    "amount": 9900,
+    "type": "expense",
+    "category": "entertainment",
+    "date": "2026-12-10",
+    "currency": "KZT",
+    "note": "Cinema and dinner",
+    "createdAt": "2026-12-10T09:00:00.000Z",
+    "updatedAt": "2026-12-10T09:00:00.000Z"
+  },
+  {
+    "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a07",
+    "amount": 15000,
+    "type": "expense",
+    "category": "health",
+    "date": "2026-12-12",
+    "currency": "KZT",
+    "note": "Dentist visit",
+    "createdAt": "2026-12-12T09:00:00.000Z",
+    "updatedAt": "2026-12-12T09:00:00.000Z"
+  },
+  {
+    "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a08",
+    "amount": 50,
+    "type": "income",
+    "category": "gift",
+    "date": "2026-12-14",
+    "currency": "EUR",
+    "note": "Birthday gift from relatives",
+    "createdAt": "2026-12-14T09:00:00.000Z",
+    "updatedAt": "2026-12-14T09:00:00.000Z"
+  },
+  {
+    "id": "3b1f6a52-8d4e-4c0a-9a57-1e2b7c9d0a09",
+    "amount": 2200,
+    "type": "expense",
+    "category": "food",
+    "date": "2026-12-15",
+    "currency": "KZT",
+    "note": "Seed record: Ayazhan Yeslambek, Student ID 253610",
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "updatedAt": "2026-12-15T09:00:00.000Z"
+  }
 ]
