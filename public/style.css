@@ -13,3 +13,5 @@ table { width: 100%; border-collapse: collapse; background: #fff; border-radius:
 th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid #e3e5e9; }
 th:first-child, td:first-child { text-align: left; }
 li { margin-bottom: 4px; }
+.nav { max-width: 520px; margin: 0 auto; padding: 16px 16px 0; }
+.nav a { margin-right: 14px; }
