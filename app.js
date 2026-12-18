@@ -6,6 +6,7 @@ import { notFound } from './middlewares/not-found.js';
 import { errorHandler } from './middlewares/error-handler.js';
 import transactionsRouter from './routes/transactions.routes.js';
 import apiRouter from './routes/api.routes.js';
+import pagesRouter from './routes/pages.routes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -20,10 +21,7 @@ app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 
 app.use(logger);
 
-app.get('/', (req, res) => {
-  res.send('Hello from Express');
-});
-
+app.use('/', pagesRouter);
 app.use('/transactions', transactionsRouter);
 app.use('/api', apiRouter);
 
