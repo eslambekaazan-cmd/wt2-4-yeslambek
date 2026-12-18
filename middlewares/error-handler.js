@@ -13,5 +13,14 @@ export function errorHandler(err, req, res, next) {
     return res.status(status).json({ error: JSON_NAMES[status] || 'InternalServerError', message, details });
   }
 
+  if (err.view) {
+    return res.status(status).render(err.view, {
+      title: 'Please fix the errors',
+      errors: details,
+      values: err.values || {},
+      ...err.locals,
+    });
+  }
+
   return res.status(status).render('error', { status, message, details });
 }
