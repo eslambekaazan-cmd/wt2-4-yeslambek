@@ -1,0 +1,94 @@
+<%- include('../partials/header', { title }) %>
+
+<h1><%= isEdit ? 'Edit Transaction' : 'New Transaction' %></h1>
+
+<% if (Object.keys(errors).length > 0) { %>
+  <p class="field-error">Please fix the errors below.</p>
+<% } %>
+
+<form action="<%= action %>" method="POST">
+
+  <label for="amount">Amount</label>
+  <input
+    id="amount"
+    name="amount"
+    type="number"
+    min="0.01"
+    max="1000000000"
+    step="0.01"
+    value="<%= values.amount ?? '' %>"
+    required
+  >
+  <% if (errors.amount) { %>
+    <p class="field-error"><%= errors.amount %></p>
+  <% } %>
+
+  <label for="type">Type</label>
+  <select id="type" name="type" required>
+    <option value="">Select type</option>
+    <% for (const type of types) { %>
+      <option value="<%= type %>" <%= values.type === type ? 'selected' : '' %>>
+        <%= type %>
+      </option>
+    <% } %>
+  </select>
+  <% if (errors.type) { %>
+    <p class="field-error"><%= errors.type %></p>
+  <% } %>
+
+  <label for="category">Category</label>
+  <select id="category" name="category" required>
+    <option value="">Select category</option>
+    <% for (const category of categories) { %>
+      <option value="<%= category %>" <%= values.category === category ? 'selected' : '' %>>
+        <%= category %>
+      </option>
+    <% } %>
+  </select>
+  <% if (errors.category) { %>
+    <p class="field-error"><%= errors.category %></p>
+  <% } %>
+
+  <label for="date">Date</label>
+  <input
+    id="date"
+    name="date"
+    type="date"
+    max="<%= new Date().toISOString().slice(0, 10) %>"
+    value="<%= values.date ?? '' %>"
+    required
+  >
+  <% if (errors.date) { %>
+    <p class="field-error"><%= errors.date %></p>
+  <% } %>
+
+  <label for="currency">Currency</label>
+  <input
+    id="currency"
+    name="currency"
+    type="text"
+    pattern="[A-Za-z]{3}"
+    maxlength="3"
+    value="<%= values.currency ?? '' %>"
+    placeholder="KZT"
+    required
+  >
+  <% if (errors.currency) { %>
+    <p class="field-error"><%= errors.currency %></p>
+  <% } %>
+
+  <label for="note">Note</label>
+  <textarea id="note" name="note" maxlength="200" rows="4"><%= values.note ?? '' %></textarea>
+  <% if (errors.note) { %>
+    <p class="field-error"><%= errors.note %></p>
+  <% } %>
+
+  <button type="submit">
+    <%= isEdit ? 'Save Changes' : 'Create Transaction' %>
+  </button>
+
+</form>
+
+<p><a href="/transactions">Cancel</a></p>
+
+<%- include('../partials/footer') %>

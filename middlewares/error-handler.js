@@ -1,9 +1,11 @@
+import { TransactionError } from '../services/transactions.service.js';
+
 const JSON_NAMES = { 400: 'ValidationError', 404: 'NotFound', 409: 'Conflict' };
 
 export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
 
-  const status = err.status || 500;
+  const status = err instanceof TransactionError ? 400 : err.status || 500;
   if (status === 500) console.error(err.stack);
 
   const message = status === 500 ? 'Something went wrong on the server' : err.message;
@@ -16,9 +18,9 @@ export function errorHandler(err, req, res, next) {
   if (err.view) {
     return res.status(status).render(err.view, {
       title: 'Please fix the errors',
-      errors: details,
+      errors: details || {},
       values: err.values || {},
-      ...err.locals,
+      ...err.locals
     });
   }
 

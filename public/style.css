@@ -15,3 +15,68 @@ th:first-child, td:first-child { text-align: left; }
 li { margin-bottom: 4px; }
 .nav { max-width: 520px; margin: 0 auto; padding: 16px 16px 0; }
 .nav a { margin-right: 14px; }
+main {
+  max-width: 1000px;
+}
+
+.nav {
+  max-width: 1000px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  background: #eef2f7;
+}
+
+textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #c5c9d0;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.field-error {
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.success {
+  color: #166534;
+  background: #dcfce7;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.transaction-details {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+button.danger {
+  background: #dc2626;
+}
