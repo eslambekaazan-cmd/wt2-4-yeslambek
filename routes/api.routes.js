@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { validateUuid } from '../middlewares/validate-uuid.js';
 import * as controller from '../controllers/api-transactions.controller.js';
 import * as accountsController from '../controllers/accounts.controller.js';
 import * as categoriesController from '../controllers/categories.controller.js';
@@ -10,6 +11,8 @@ import { validate } from '../middlewares/validate.js';
 import { transactionSchema } from '../lib/transaction-schema.js';
 
 const router = Router();
+
+router.param('id', validateUuid);
 
 
 router.get('/transactions', controller.list);

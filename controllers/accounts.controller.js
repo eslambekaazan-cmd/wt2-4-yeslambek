@@ -33,9 +33,7 @@ export async function listTransactions(req, res) {
 
   const items = await transactionsService.findAll({
     ...req.query,
-    accountId: account.id,
-    page: req.query.page ?? '1',
-    limit: req.query.limit ?? '10'
+    accountId: account.id
   });
 
   res.status(200).json(items);

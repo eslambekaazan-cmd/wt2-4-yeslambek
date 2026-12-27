@@ -26,7 +26,7 @@ function checkCategory(data) {
   }
 }
 
-export async function findAll(query = {}) {
+export async function findAll(query = {}, withMeta = false) {
   const {
     q = '',
     type = '',
@@ -67,8 +67,8 @@ export async function findAll(query = {}) {
 
   let limitNumber;
 
-  if (limit !== undefined) {
-    limitNumber = Number(limit);
+  if (limit !== undefined || withMeta) {
+    limitNumber = Number(limit ?? 10);
 
     if (
       !Number.isSafeInteger(limitNumber) ||
@@ -94,7 +94,15 @@ export async function findAll(query = {}) {
     page: pageNumber,
     limit: limitNumber,
     accountId
-  });
+  }, withMeta);
+}
+
+export async function findPaginated(query = {}) {
+  return findAll({
+    ...query,
+    page: query.page ?? '1',
+    limit: query.limit ?? '10'
+  }, true);
 }
 
 export async function findById(id) {

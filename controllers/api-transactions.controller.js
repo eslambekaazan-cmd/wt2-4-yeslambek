@@ -2,13 +2,9 @@ import * as service from '../services/transactions.service.js';
 import { HttpError } from '../lib/http-error.js';
 
 export async function list(req, res) {
-  const items = await service.findAll({
-    ...req.query,
-    page: req.query.page ?? '1',
-    limit: req.query.limit ?? '10'
-  });
+  const result = await service.findPaginated(req.query);
 
-  res.status(200).json(items);
+  res.status(200).json(result);
 }
 
 export async function show(req, res) {
