@@ -1,4 +1,5 @@
 import * as repository from '../models/transactions.repository.js';
+import { convertToKzt } from './exchange-rate.service.js';
 import {
   TYPES,
   INCOME_CATEGORIES,
@@ -25,15 +26,19 @@ function checkCategory(data) {
   }
 }
 
-export async function findAll(query = {}) {
+export async function findAll(query = {}, withMeta = false) {
   const {
     q = '',
     type = '',
+    category = '',
     sort = 'date',
-    order = 'desc'
+    order = 'desc',
+    page = '1',
+    limit,
+    accountId
   } = query;
 
-  if (!['date', 'amount'].includes(sort)) {
+  if (!['date', 'amount', 'createdAt'].includes(sort)) {
     throw new TransactionError('Invalid sort field');
   }
 
@@ -45,30 +50,59 @@ export async function findAll(query = {}) {
     throw new TransactionError('Invalid transaction type');
   }
 
-  let items = await repository.findAll();
+  const categories = [
+    ...INCOME_CATEGORIES,
+    ...EXPENSE_CATEGORIES
+  ];
 
-  if (q) {
-    const text = String(q).toLowerCase().trim();
-
-    items = items.filter((item) =>
-      [item.note, item.category, item.currency, item.type]
-        .some((value) => String(value ?? '').toLowerCase().includes(text))
-    );
+  if (category && !categories.includes(category)) {
+    throw new TransactionError('Invalid category');
   }
 
-  if (type) {
-    items = items.filter((item) => item.type === type);
+  const pageNumber = Number(page);
+
+  if (!Number.isSafeInteger(pageNumber) || pageNumber < 1) {
+    throw new TransactionError('Page must be a positive integer');
   }
 
-  items.sort((a, b) => {
-    const result = sort === 'amount'
-      ? a.amount - b.amount
-      : a.date.localeCompare(b.date);
+  let limitNumber;
 
-    return order === 'asc' ? result : -result;
-  });
+  if (limit !== undefined || withMeta) {
+    limitNumber = Number(limit ?? 10);
 
-  return items;
+    if (
+      !Number.isSafeInteger(limitNumber) ||
+      limitNumber < 1 ||
+      limitNumber > 50
+    ) {
+      throw new TransactionError(
+        'Limit must be an integer between 1 and 50'
+      );
+    }
+
+    if (!Number.isSafeInteger((pageNumber - 1) * limitNumber)) {
+      throw new TransactionError('Page is too large');
+    }
+  }
+
+  return repository.findAll({
+    q: String(q).trim(),
+    type,
+    category,
+    sort,
+    order,
+    page: pageNumber,
+    limit: limitNumber,
+    accountId
+  }, withMeta);
+}
+
+export async function findPaginated(query = {}) {
+  return findAll({
+    ...query,
+    page: query.page ?? '1',
+    limit: query.limit ?? '10'
+  }, true);
 }
 
 export async function findById(id) {
@@ -77,12 +111,34 @@ export async function findById(id) {
 
 export async function create(data) {
   checkCategory(data);
-  return repository.create({ ...data, note: data.note ?? '' });
+
+  const conversion = await convertToKzt(
+    data.amount,
+    data.currency
+  );
+
+  return repository.create({
+    ...data,
+    currency: conversion.currency,
+    amountKzt: conversion.amountKzt,
+    note: data.note ?? ''
+  });
 }
 
 export async function update(id, data) {
   checkCategory(data);
-  return repository.update(id, { ...data, note: data.note ?? '' });
+
+  const conversion = await convertToKzt(
+    data.amount,
+    data.currency
+  );
+
+  return repository.update(id, {
+    ...data,
+    currency: conversion.currency,
+    amountKzt: conversion.amountKzt,
+    note: data.note ?? ''
+  });
 }
 
 export async function remove(id) {

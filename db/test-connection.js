@@ -1,0 +1,14 @@
+import pool from './pool.js';
+
+try {
+    const result = await pool.query(
+        'SELECT current_database(), current_user'
+    );
+
+    console.log('Database connected successfully!');
+    console.log(result.rows[0]);
+} catch (error) {
+    console.error('Connection error:', error.message);
+} finally {
+    await pool.end();
+}
