@@ -11,14 +11,14 @@ ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO categories (name, type)
 VALUES
-    ('Salary', 'income'),
-    ('Scholarship', 'income'),
-    ('Other Income', 'income'),
-    ('Food', 'expense'),
-    ('Transport', 'expense'),
-    ('Shopping', 'expense'),
-    ('Education', 'expense'),
-    ('Entertainment', 'expense')
+    ('salary', 'income'),
+    ('gift', 'income'),
+    ('freelance', 'income'),
+    ('food', 'expense'),
+    ('transport', 'expense'),
+    ('rent', 'expense'),
+    ('health', 'expense'),
+    ('entertainment', 'expense')
 ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO transactions (
@@ -42,16 +42,16 @@ SELECT
     v.note
 FROM (
     VALUES
-    ('Kaspi Gold', 'Salary', 150000, 150000, 10, 'KZT', 'Monthly salary'),
-    ('Kaspi Gold', 'Scholarship', 50000, 50000, 9, 'KZT', 'Ayazhan Yeslambek - Student ID 253610'),
-    ('Cash', 'Food', 2500, 2500, 8, 'KZT', 'Lunch'),
-    ('Cash', 'Transport', 500, 500, 7, 'KZT', 'Bus ticket'),
-    ('Kaspi Gold', 'Shopping', 12000, 12000, 6, 'KZT', 'Clothes'),
-    ('Kaspi Gold', 'Education', 8000, 8000, 5, 'KZT', 'Books'),
-    ('Cash', 'Entertainment', 3500, 3500, 4, 'KZT', 'Cinema'),
-    ('USD Account', 'Other Income', 100, 50000, 3, 'USD', 'Freelance payment'),
-    ('EUR Account', 'Shopping', 20, 11000, 2, 'EUR', 'Online purchase'),
-    ('Savings', 'Other Income', 10000, 10000, 1, 'KZT', 'Deposit interest')
+    ('Kaspi Gold', 'salary', 150000, 150000, 10, 'KZT', 'Monthly salary'),
+    ('Kaspi Gold', 'gift', 50000, 50000, 9, 'KZT', 'Ayazhan Yeslambek - Student ID 253610'),
+    ('Cash', 'food', 2500, 2500, 8, 'KZT', 'Lunch'),
+    ('Cash', 'transport', 500, 500, 7, 'KZT', 'Bus ticket'),
+    ('Kaspi Gold', 'rent', 12000, 12000, 6, 'KZT', 'Clothes'),
+    ('Kaspi Gold', 'health', 8000, 8000, 5, 'KZT', 'Books'),
+    ('Cash', 'entertainment', 3500, 3500, 4, 'KZT', 'Cinema'),
+    ('USD Account', 'freelance', 100, 50000, 3, 'USD', 'Freelance payment'),
+    ('EUR Account', 'rent', 20, 11000, 2, 'EUR', 'Online purchase'),
+    ('Savings', 'freelance', 10000, 10000, 1, 'KZT', 'Deposit interest')
 ) AS v (
     account_name,
     category_name,
