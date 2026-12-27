@@ -178,3 +178,56 @@ export async function convertToKzt(amount, currency) {
     cached
   };
 }
+
+
+// Convert transaction amount to the account's currency
+export async function convertToAccountCurrency(
+  amount,
+  currency,
+  accountCurrency
+) {
+  const source = normalizeCurrency(currency);
+  const target = normalizeCurrency(accountCurrency);
+
+  if (
+    typeof amount !== 'number' ||
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    amount > 1000000000
+  ) {
+    throw new HttpError(400, 'Invalid amount');
+  }
+
+  if (source === target) {
+    return Number(amount.toFixed(2));
+  }
+
+  const { data } = await fetchRates(source);
+
+  const rate = data.rates[target];
+
+  if (
+    typeof rate !== 'number' ||
+    !Number.isFinite(rate) ||
+    rate <= 0
+  ) {
+    throw new HttpError(
+      502,
+      'Account currency exchange rate is unavailable'
+    );
+  }
+
+  const converted = amount * rate;
+
+  if (
+    !Number.isFinite(converted) ||
+    converted >= 1e16
+  ) {
+    throw new HttpError(
+      400,
+      'Converted account amount is too large'
+    );
+  }
+
+  return Number(converted.toFixed(2));
+}

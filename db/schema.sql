@@ -56,5 +56,36 @@ CREATE INDEX IF NOT EXISTS idx_transactions_category
 CREATE INDEX IF NOT EXISTS idx_transactions_date
     ON transactions(date);
 
-CREATE INDEX IF NOT EXISTS idx_transactions_note
-    ON transactions(note);
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+DROP INDEX IF EXISTS idx_transactions_note;
+
+CREATE INDEX IF NOT EXISTS idx_transactions_note_trgm
+    ON transactions USING GIN (note gin_trgm_ops);
+
+
+
+ALTER TABLE transactions
+ADD COLUMN IF NOT EXISTS amount_account NUMERIC(18, 2);
+
+
+UPDATE transactions t
+SET amount_account = CASE
+    WHEN a.currency = t.currency THEN t.amount
+    WHEN a.currency = 'KZT' THEN t.amount_kzt
+END
+FROM accounts a
+WHERE a.id = t.account_id
+  AND t.amount_account IS NULL;
+
+
+
+ALTER TABLE transactions
+ALTER COLUMN amount_account SET NOT NULL;
+
+ALTER TABLE transactions
+DROP CONSTRAINT IF EXISTS chk_amount_account;
+
+ALTER TABLE transactions
+ADD CONSTRAINT chk_amount_account
+CHECK (amount_account >= 0);

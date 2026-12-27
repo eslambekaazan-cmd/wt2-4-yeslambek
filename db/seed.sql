@@ -26,6 +26,7 @@ INSERT INTO transactions (
     category_id,
     amount,
     amount_kzt,
+    amount_account,
     type,
     date,
     currency,
@@ -36,6 +37,10 @@ SELECT
     c.id,
     v.amount,
     v.amount_kzt,
+    CASE
+        WHEN a.currency = v.currency THEN v.amount
+        WHEN a.currency = 'KZT' THEN v.amount_kzt
+    END,
     c.type,
     CURRENT_DATE - v.days_ago,
     v.currency,
