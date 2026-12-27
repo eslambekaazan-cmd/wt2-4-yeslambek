@@ -1,0 +1,2031 @@
+{
+  "info": {
+    "_postman_id": "b911cc56-b4c8-4c16-b6c0-f4d0521c2cd7",
+    "name": "Personal Finance Tracker — A3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60765275",
+    "_collection_link": "https://go.postman.co/collection/60765275-b911cc56-b4c8-4c16-b6c0-f4d0521c2cd7?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Get All Transactions",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is a JSON array\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Transactions are returned\", function () {",
+              "    pm.expect(pm.response.json().length).to.be.above(0);",
+              "});",
+              "",
+              "pm.test(\"Transaction has required fields\", function () {",
+              "    const item = pm.response.json()[0];",
+              "",
+              "    pm.expect(item).to.include.all.keys(",
+              "        \"id\",",
+              "        \"accountId\",",
+              "        \"categoryId\",",
+              "        \"amount\",",
+              "        \"amountKzt\",",
+              "        \"type\",",
+              "        \"category\",",
+              "        \"date\",",
+              "        \"currency\"",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Default pagination limit is 10\", function () {",
+              "    pm.expect(pm.response.json().length).to.be.at.most(10);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Get All Accounts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains accounts\", function () {",
+              "    const accounts = pm.response.json();",
+              "",
+              "    pm.expect(accounts).to.be.an(\"array\");",
+              "    pm.expect(accounts.length).to.be.at.least(5);",
+              "});",
+              "",
+              "pm.test(\"Account has required fields\", function () {",
+              "    const account = pm.response.json()[0];",
+              "",
+              "    pm.expect(account).to.include.all.keys(",
+              "        \"id\",",
+              "        \"name\",",
+              "        \"balance\",",
+              "        \"currency\",",
+              "        \"createdAt\"",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Save account ID\", function () {",
+              "    const accounts = pm.response.json();",
+              "    const account = accounts.find(a => a.name === \"Cash\");",
+              "",
+              "    pm.expect(account).to.exist;",
+              "",
+              "    pm.collectionVariables.set(\"accountId\", account.id);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Get All Categories",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains categories\", function () {",
+              "    const categories = pm.response.json();",
+              "",
+              "    pm.expect(categories).to.be.an(\"array\");",
+              "    pm.expect(categories.length).to.be.at.least(5);",
+              "});",
+              "",
+              "pm.test(\"Category has required fields\", function () {",
+              "    const category = pm.response.json()[0];",
+              "",
+              "    pm.expect(category).to.include.all.keys(",
+              "        \"id\", \"name\", \"type\", \"createdAt\"",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Save category ID\", function () {",
+              "    const category = pm.response.json()",
+              "        .find(c => c.name === \"food\");",
+              "",
+              "    pm.expect(category).to.exist;",
+              "",
+              "    pm.collectionVariables.set(",
+              "        \"categoryId\", category.id",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/categories",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "categories"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Get Account by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Correct account is returned\", function () {",
+              "    const account = pm.response.json();",
+              "",
+              "    pm.expect(account.id).to.eql(",
+              "        pm.collectionVariables.get(\"accountId\")",
+              "    );",
+              "",
+              "    pm.expect(account.name).to.eql(\"Cash\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{accountId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{accountId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Get Category by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Correct category is returned\", function () {",
+              "    const category = pm.response.json();",
+              "",
+              "    pm.expect(category.id).to.eql(",
+              "        pm.collectionVariables.get(\"categoryId\")",
+              "    );",
+              "",
+              "    pm.expect(category.name).to.eql(\"food\");",
+              "    pm.expect(category.type).to.eql(\"expense\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/categories/{{categoryId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "categories",
+            "{{categoryId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Create Transaction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Transaction has required fields\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(item).to.include.all.keys(",
+              "        \"id\",",
+              "        \"accountId\",",
+              "        \"categoryId\",",
+              "        \"amount\",",
+              "        \"amountKzt\",",
+              "        \"currency\",",
+              "        \"category\",",
+              "        \"type\"",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Transaction data is correct\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(item.amount).to.eql(3500);",
+              "    pm.expect(item.amountKzt).to.eql(3500);",
+              "    pm.expect(item.currency).to.eql(\"KZT\");",
+              "    pm.expect(item.category).to.eql(\"food\");",
+              "    pm.expect(item.type).to.eql(\"expense\");",
+              "});",
+              "",
+              "pm.test(\"Location header is correct\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Location\")",
+              "    ).to.eql(\"/api/transactions/\" + item.id);",
+              "});",
+              "",
+              "pm.test(\"Save transaction ID\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(item.id).to.be.a(\"string\");",
+              "",
+              "    pm.collectionVariables.set(",
+              "        \"transactionId\", item.id",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"amount\": 3500,\n    \"type\": \"expense\",\n    \"category\": \"food\",\n    \"date\": \"2026-12-27\",\n    \"currency\": \"KZT\",\n    \"note\": \"Postman CRUD test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Get Transaction by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Correct transaction is returned\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(item.id).to.eql(",
+              "        pm.collectionVariables.get(\"transactionId\")",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Transaction amount is correct\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(item.amount).to.eql(3500);",
+              "    pm.expect(item.amountKzt).to.eql(3500);",
+              "});",
+              "",
+              "pm.test(\"Related account and category are returned\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(item.account).to.eql(\"Cash\");",
+              "    pm.expect(item.category).to.eql(\"food\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions/{{transactionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions",
+            "{{transactionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Update Transaction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Transaction ID remains unchanged\", function () {",
+              "    pm.expect(pm.response.json().id).to.eql(",
+              "        pm.collectionVariables.get(\"transactionId\")",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Amount is updated\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(item.amount).to.eql(4500);",
+              "    pm.expect(item.amountKzt).to.eql(4500);",
+              "});",
+              "",
+              "pm.test(\"Note is updated\", function () {",
+              "    pm.expect(pm.response.json().note).to.eql(",
+              "        \"Updated Postman CRUD test\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"amount\": 4500,\n    \"type\": \"expense\",\n    \"category\": \"food\",\n    \"date\": \"2026-12-27\",\n    \"currency\": \"KZT\",\n    \"note\": \"Updated Postman CRUD test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions/{{transactionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions",
+            "{{transactionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Search Transactions",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Search returns results\", function () {",
+              "    const items = pm.response.json();",
+              "",
+              "    pm.expect(items).to.be.an(\"array\");",
+              "    pm.expect(items.length).to.be.above(0);",
+              "});",
+              "",
+              "pm.test(\"Results match search query\", function () {",
+              "    pm.response.json().forEach(item => {",
+              "        const text = [",
+              "            item.note,",
+              "            item.category,",
+              "            item.currency,",
+              "            item.type",
+              "        ].join(\" \").toLowerCase();",
+              "",
+              "        pm.expect(text).to.include(\"food\");",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions?q=food",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "food"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Filter Transactions",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Filtered results are returned\", function () {",
+              "    const items = pm.response.json();",
+              "",
+              "    pm.expect(items).to.be.an(\"array\");",
+              "    pm.expect(items.length).to.be.above(0);",
+              "});",
+              "",
+              "pm.test(\"All transactions match filters\", function () {",
+              "    pm.response.json().forEach(item => {",
+              "        pm.expect(item.type).to.eql(\"expense\");",
+              "        pm.expect(item.category).to.eql(\"food\");",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions?type=expense&category=food",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions"
+          ],
+          "query": [
+            {
+              "key": "type",
+              "value": "expense"
+            },
+            {
+              "key": "category",
+              "value": "food"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11 - Sort Transactions",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Transactions are sorted by amount ASC\", function () {",
+              "    const items = pm.response.json();",
+              "",
+              "    pm.expect(items.length).to.be.at.least(2);",
+              "",
+              "    for (let i = 1; i < items.length; i++) {",
+              "        pm.expect(items[i].amount).to.be.at.least(",
+              "            items[i - 1].amount",
+              "        );",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions?sort=amount&order=asc",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "amount"
+            },
+            {
+              "key": "order",
+              "value": "asc"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12 - Pagination Page 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Page contains 3 transactions\", function () {",
+              "    pm.expect(pm.response.json().length).to.eql(3);",
+              "});",
+              "",
+              "pm.test(\"Save first page IDs\", function () {",
+              "    const ids = pm.response.json().map(item => item.id);",
+              "",
+              "    pm.collectionVariables.set(",
+              "        \"page1Ids\", JSON.stringify(ids)",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions?page=1&limit=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "3"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "13 - Pagination Page 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Page contains 3 transactions\", function () {",
+              "    pm.expect(pm.response.json().length).to.eql(3);",
+              "});",
+              "",
+              "pm.test(\"Pages contain different transactions\", function () {",
+              "    const page1Ids = JSON.parse(",
+              "        pm.collectionVariables.get(\"page1Ids\")",
+              "    );",
+              "",
+              "    const page2Ids = pm.response.json().map(",
+              "        item => item.id",
+              "    );",
+              "",
+              "    page2Ids.forEach(id => {",
+              "        pm.expect(page1Ids).not.to.include(id);",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions?page=2&limit=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            },
+            {
+              "key": "limit",
+              "value": "3"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "14 - Get Account Transactions",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Transactions belong to the account\", function () {",
+              "    const items = pm.response.json();",
+              "    const accountId = pm.collectionVariables.get(\"accountId\");",
+              "",
+              "    pm.expect(items.length).to.be.above(0);",
+              "",
+              "    items.forEach(item => {",
+              "        pm.expect(item.accountId).to.eql(accountId);",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{accountId}}/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{accountId}}",
+            "transactions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "15 - Create Account Transaction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Transaction belongs to correct account\", function () {",
+              "    pm.expect(pm.response.json().accountId).to.eql(",
+              "        pm.collectionVariables.get(\"accountId\")",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Transaction amount is correct\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(item.amount).to.eql(2500);",
+              "    pm.expect(item.amountKzt).to.eql(2500);",
+              "});",
+              "",
+              "pm.test(\"Location header is correct\", function () {",
+              "    pm.expect(pm.response.headers.get(\"Location\")).to.eql(",
+              "        \"/api/transactions/\" + pm.response.json().id",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Save nested transaction ID\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(item.id).to.be.a(\"string\");",
+              "",
+              "    pm.collectionVariables.set(",
+              "        \"nestedTransactionId\", item.id",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"amount\": 2500,\n    \"type\": \"expense\",\n    \"category\": \"transport\",\n    \"date\": \"2026-12-27\",\n    \"currency\": \"KZT\",\n    \"note\": \"Postman nested transaction test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{accountId}}/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{accountId}}",
+            "transactions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "16 - Create Account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Account data is correct\", function () {",
+              "    const account = pm.response.json();",
+              "",
+              "    pm.expect(account.name).to.eql(\"Postman Test Account\");",
+              "    pm.expect(account.balance).to.eql(10000);",
+              "    pm.expect(account.currency).to.eql(\"KZT\");",
+              "});",
+              "",
+              "pm.test(\"Location header is correct\", function () {",
+              "    pm.expect(pm.response.headers.get(\"Location\")).to.eql(",
+              "        \"/api/accounts/\" + pm.response.json().id",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Save new account ID\", function () {",
+              "    const account = pm.response.json();",
+              "",
+              "    pm.expect(account.id).to.be.a(\"string\");",
+              "",
+              "    pm.collectionVariables.set(",
+              "        \"testAccountId\", account.id",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Postman Test Account\",\n    \"balance\": 10000,\n    \"currency\": \"KZT\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "17 - Duplicate Account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "",
+              "pm.test(\"Error response has required fields\", function () {",
+              "    pm.expect(pm.response.json()).to.include.all.keys(",
+              "        \"error\", \"message\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Postman Test Account\",\n    \"balance\": 10000,\n    \"currency\": \"KZT\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "18 - Delete Referenced Account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "",
+              "pm.test(\"Referenced account cannot be deleted\", function () {",
+              "    pm.expect(pm.response.json()).to.include.all.keys(",
+              "        \"error\", \"message\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{accountId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{accountId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "19 - Delete Test Account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"Response body is empty\", function () {",
+              "    pm.expect(pm.response.text()).to.eql(\"\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/accounts/{{testAccountId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "{{testAccountId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "20 - Report by Category",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Report contains category summaries\", function () {",
+              "    const items = pm.response.json();",
+              "",
+              "    pm.expect(items).to.be.an(\"array\");",
+              "    pm.expect(items.length).to.be.above(0);",
+              "});",
+              "",
+              "pm.test(\"Report has aggregate fields\", function () {",
+              "    pm.response.json().forEach(item => {",
+              "        pm.expect(item).to.include.all.keys(",
+              "            \"categoryId\",",
+              "            \"category\",",
+              "            \"type\",",
+              "            \"transactionCount\",",
+              "            \"totalKzt\",",
+              "            \"averageKzt\"",
+              "        );",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Aggregate values are valid\", function () {",
+              "    pm.response.json().forEach(item => {",
+              "        pm.expect(item.transactionCount).to.be.above(0);",
+              "        pm.expect(item.totalKzt).to.be.at.least(0);",
+              "        pm.expect(item.averageKzt).to.be.at.least(0);",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reports/by-category",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reports",
+            "by-category"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "21 - Report with Date Filter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Filtered report is an array\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Filtered report contains test transactions\", function () {",
+              "    const items = pm.response.json();",
+              "",
+              "    const food = items.find(",
+              "        item => item.category === \"food\"",
+              "    );",
+              "",
+              "    const transport = items.find(",
+              "        item => item.category === \"transport\"",
+              "    );",
+              "",
+              "    pm.expect(food).to.exist;",
+              "    pm.expect(transport).to.exist;",
+              "",
+              "    pm.expect(food.totalKzt).to.be.at.least(4500);",
+              "    pm.expect(transport.totalKzt).to.be.at.least(2500);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reports/by-category?from=2026-12-27&to=2026-12-27",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reports",
+            "by-category"
+          ],
+          "query": [
+            {
+              "key": "from",
+              "value": "2026-12-27"
+            },
+            {
+              "key": "to",
+              "value": "2026-12-27"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "22 - Convert USD to KZT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has required fields\", function () {",
+              "    pm.expect(pm.response.json()).to.include.all.keys(",
+              "        \"amount\", \"currency\", \"targetCurrency\",",
+              "        \"rate\", \"amountKzt\", \"updatedAt\", \"cached\"",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Currency conversion is correct\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(item.currency).to.eql(\"USD\");",
+              "    pm.expect(item.targetCurrency).to.eql(\"KZT\");",
+              "    pm.expect(item.rate).to.be.above(0);",
+              "",
+              "    pm.expect(item.amountKzt).to.be.closeTo(",
+              "        item.amount * item.rate, 0.01",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/exchange-rate?amount=100&currency=USD",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "exchange-rate"
+          ],
+          "query": [
+            {
+              "key": "amount",
+              "value": "100"
+            },
+            {
+              "key": "currency",
+              "value": "USD"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "23 - Exchange Rate Cache",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Cached exchange rate is used\", function () {",
+              "    pm.expect(pm.response.json().cached).to.eql(true);",
+              "});",
+              "",
+              "pm.test(\"Converted amount is correct\", function () {",
+              "    const item = pm.response.json();",
+              "",
+              "    pm.expect(item.amountKzt).to.be.closeTo(",
+              "        200 * item.rate, 0.01",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/exchange-rate?amount=200&currency=USD",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "exchange-rate"
+          ],
+          "query": [
+            {
+              "key": "amount",
+              "value": "200"
+            },
+            {
+              "key": "currency",
+              "value": "USD"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "24 - Invalid Exchange Amount",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Validation error is returned\", function () {",
+              "    pm.expect(pm.response.json()).to.include.all.keys(",
+              "        \"error\", \"message\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/exchange-rate?amount=-100&currency=USD",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "exchange-rate"
+          ],
+          "query": [
+            {
+              "key": "amount",
+              "value": "-100"
+            },
+            {
+              "key": "currency",
+              "value": "USD"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "25 - Unsupported Currency",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Currency not found error is returned\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(",
+              "        \"Currency not found\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/exchange-rate?amount=100&currency=ZZZ",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "exchange-rate"
+          ],
+          "query": [
+            {
+              "key": "amount",
+              "value": "100"
+            },
+            {
+              "key": "currency",
+              "value": "ZZZ"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "26 - Invalid Transaction Amount",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Validation error is returned\", function () {",
+              "    pm.expect(pm.response.json()).to.include.all.keys(",
+              "        \"error\", \"message\", \"details\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"amount\": -500,\n    \"type\": \"expense\",\n    \"category\": \"food\",\n    \"date\": \"2026-12-27\",\n    \"currency\": \"KZT\",\n    \"note\": \"Invalid amount test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "27 - Transaction Not Found",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Not found error is returned\", function () {",
+              "    pm.expect(pm.response.json().error).to.eql(",
+              "        \"NotFound\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions/00000000-0000-0000-0000-000000000000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions",
+            "00000000-0000-0000-0000-000000000000"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "28 - Invalid Pagination Limit",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Pagination validation error is returned\", function () {",
+              "    pm.expect(pm.response.json().message).to.include(",
+              "        \"50\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions?limit=100",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "100"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "29 - Invalid Report Date Range",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Invalid date range is rejected\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(",
+              "        \"From date must not be later than to date\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reports/by-category?from=2026-12-27&to=2026-12-01",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "reports",
+            "by-category"
+          ],
+          "query": [
+            {
+              "key": "from",
+              "value": "2026-12-27"
+            },
+            {
+              "key": "to",
+              "value": "2026-12-01"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "30 - Delete Transaction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"Response body is empty\", function () {",
+              "    pm.expect(pm.response.text()).to.eql(\"\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions/{{transactionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions",
+            "{{transactionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "31 - Verify Deleted Transaction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Deleted transaction no longer exists\", function () {",
+              "    pm.expect(pm.response.json().error).to.eql(",
+              "        \"NotFound\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions/{{transactionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions",
+            "{{transactionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "32 - Delete Nested Transaction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"Response body is empty\", function () {",
+              "    pm.expect(pm.response.text()).to.eql(\"\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transactions/{{nestedTransactionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transactions",
+            "{{nestedTransactionId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "33 - Calculator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has required fields\", function () {",
+              "    pm.expect(pm.response.json()).to.include.all.keys(",
+              "        \"input\", \"result\", \"calculatedAt\"",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Deposit calculation is correct\", function () {",
+              "    const result = pm.response.json().result;",
+              "",
+              "    const expected = 100000 * Math.pow(1.01, 12);",
+              "",
+              "    pm.expect(result.finalBalance).to.be.closeTo(",
+              "        expected, 0.01",
+              "    );",
+              "",
+              "    pm.expect(result.totalContributed).to.eql(100000);",
+              "",
+              "    pm.expect(result.interestEarned).to.be.closeTo(",
+              "        expected - 100000, 0.01",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Schedule contains 12 months\", function () {",
+              "    pm.expect(",
+              "        pm.response.json().result.schedule.length",
+              "    ).to.eql(12);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/calculate?initialAmount=100000&monthlyTopUp=0&annualRate=12&months=12&capitalization=monthly",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "calculate"
+          ],
+          "query": [
+            {
+              "key": "initialAmount",
+              "value": "100000"
+            },
+            {
+              "key": "monthlyTopUp",
+              "value": "0"
+            },
+            {
+              "key": "annualRate",
+              "value": "12"
+            },
+            {
+              "key": "months",
+              "value": "12"
+            },
+            {
+              "key": "capitalization",
+              "value": "monthly"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "34 - Invalid Calculator Input",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Invalid calculator input is rejected\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.message).to.eql(",
+              "        \"Invalid calculator input\"",
+              "    );",
+              "",
+              "    pm.expect(body.details).to.have.property(",
+              "        \"initialAmount\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/calculate?initialAmount=-100000&monthlyTopUp=0&annualRate=12&months=12&capitalization=monthly",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "calculate"
+          ],
+          "query": [
+            {
+              "key": "initialAmount",
+              "value": "-100000"
+            },
+            {
+              "key": "monthlyTopUp",
+              "value": "0"
+            },
+            {
+              "key": "annualRate",
+              "value": "12"
+            },
+            {
+              "key": "months",
+              "value": "12"
+            },
+            {
+              "key": "capitalization",
+              "value": "monthly"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "35 - Upstream Error 502",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 502\", function () {",
+              "    pm.response.to.have.status(502);",
+              "});",
+              "",
+              "pm.test(\"Upstream error is handled\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(",
+              "        \"Exchange rate provider returned an error\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/exchange-rate?amount=100&currency=USD",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "exchange-rate"
+          ],
+          "query": [
+            {
+              "key": "amount",
+              "value": "100"
+            },
+            {
+              "key": "currency",
+              "value": "USD"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "36 - Upstream Timeout 504",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 504\", function () {",
+              "    pm.response.to.have.status(504);",
+              "});",
+              "",
+              "pm.test(\"Upstream timeout is handled\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(",
+              "        \"Exchange rate provider timed out\"",
+              "    );",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/exchange-rate?amount=100&currency=EUR",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "exchange-rate"
+          ],
+          "query": [
+            {
+              "key": "amount",
+              "value": "100"
+            },
+            {
+              "key": "currency",
+              "value": "EUR"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "transactionId",
+      "value": ""
+    },
+    {
+      "key": "accountId",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "page1Ids",
+      "value": ""
+    },
+    {
+      "key": "nestedTransactionId",
+      "value": ""
+    },
+    {
+      "key": "testAccountId",
+      "value": ""
+    }
+  ]
+}
