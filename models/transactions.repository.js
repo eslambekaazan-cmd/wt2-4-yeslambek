@@ -24,6 +24,11 @@ export async function findAll(query = {}) {
   const conditions = [];
   const values = [];
 
+  if (query.accountId) {
+    values.push(query.accountId);
+    conditions.push(`t.account_id::text = $${values.length}`);
+  }
+
   if (query.q) {
     values.push(`%${query.q}%`);
 
@@ -104,7 +109,10 @@ export async function create(data) {
       note
     )
     VALUES (
-      (SELECT id FROM accounts WHERE name = 'Cash'),
+      COALESCE(
+        $8::uuid,
+        (SELECT id FROM accounts WHERE name = 'Cash')
+      ),
       (SELECT id FROM categories
        WHERE name = $1 AND type = $2),
       $3, $4, $2, $5, $6, $7
@@ -117,7 +125,8 @@ export async function create(data) {
       data.amountKzt ?? data.amount,
       data.date,
       data.currency,
-      data.note ?? ''
+      data.note ?? '',
+      data.accountId ?? null
     ]
   );
 

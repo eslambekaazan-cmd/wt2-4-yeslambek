@@ -33,7 +33,8 @@ export async function findAll(query = {}) {
     sort = 'date',
     order = 'desc',
     page = '1',
-    limit
+    limit,
+    accountId
   } = query;
 
   if (!['date', 'amount', 'createdAt'].includes(sort)) {
@@ -90,7 +91,8 @@ export async function findAll(query = {}) {
     sort,
     order,
     page: pageNumber,
-    limit: limitNumber
+    limit: limitNumber,
+    accountId
   });
 }
 

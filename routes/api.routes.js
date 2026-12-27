@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import * as controller from '../controllers/api-transactions.controller.js';
+import * as accountsController from '../controllers/accounts.controller.js';
+import * as categoriesController from '../controllers/categories.controller.js';
 import { apiCalculate } from '../controllers/calculator.controller.js';
 import { loadItem } from '../middlewares/load-item.js';
 import { validate } from '../middlewares/validate.js';
@@ -7,28 +9,51 @@ import { transactionSchema } from '../lib/transaction-schema.js';
 
 const router = Router();
 
+
 router.get('/transactions', controller.list);
+router.get('/transactions/:id', loadItem, controller.show);
 
-router.get('/transactions/:id',
-  loadItem,
-  controller.show
-);
-
-router.post('/transactions',
+router.post(
+  '/transactions',
   validate(transactionSchema),
   controller.create
 );
 
-router.put('/transactions/:id',
+router.put(
+  '/transactions/:id',
   loadItem,
   validate(transactionSchema),
   controller.update
 );
 
-router.delete('/transactions/:id',
+router.delete(
+  '/transactions/:id',
   loadItem,
   controller.remove
 );
+
+
+router.get('/accounts', accountsController.list);
+router.get('/accounts/:id', accountsController.show);
+router.post('/accounts', accountsController.create);
+router.delete('/accounts/:id', accountsController.remove);
+
+
+router.get(
+  '/accounts/:id/transactions',
+  accountsController.listTransactions
+);
+
+router.post(
+  '/accounts/:id/transactions',
+  validate(transactionSchema),
+  accountsController.createTransaction
+);
+
+
+router.get('/categories', categoriesController.list);
+router.get('/categories/:id', categoriesController.show);
+
 
 router.get('/calculate', apiCalculate);
 
