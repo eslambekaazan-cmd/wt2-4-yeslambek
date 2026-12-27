@@ -2,7 +2,12 @@ import * as service from '../services/transactions.service.js';
 import { HttpError } from '../lib/http-error.js';
 
 export async function list(req, res) {
-  const items = await service.findAll(req.query);
+  const items = await service.findAll({
+    ...req.query,
+    page: req.query.page ?? '1',
+    limit: req.query.limit ?? '10'
+  });
+
   res.status(200).json(items);
 }
 

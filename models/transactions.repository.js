@@ -20,10 +20,64 @@ const SELECT_TRANSACTIONS = `
   JOIN categories c ON c.id = t.category_id
 `;
 
-export async function findAll() {
-  const result = await pool.query(
-    SELECT_TRANSACTIONS + ' ORDER BY t.date DESC'
-  );
+export async function findAll(query = {}) {
+  const conditions = [];
+  const values = [];
+
+  if (query.q) {
+    values.push(`%${query.q}%`);
+
+    conditions.push(`(
+      t.note ILIKE $${values.length}
+      OR c.name ILIKE $${values.length}
+      OR t.currency ILIKE $${values.length}
+      OR t.type ILIKE $${values.length}
+    )`);
+  }
+
+  if (query.type) {
+    values.push(query.type);
+    conditions.push(`t.type = $${values.length}`);
+  }
+
+  if (query.category) {
+    values.push(query.category);
+    conditions.push(`c.name = $${values.length}`);
+  }
+
+  const sortFields = {
+    date: 't.date',
+    amount: 't.amount',
+    createdAt: 't.created_at'
+  };
+
+  const sort = Object.hasOwn(sortFields, query.sort)
+    ? sortFields[query.sort]
+    : 't.date';
+
+  const order = query.order === 'asc' ? 'ASC' : 'DESC';
+
+  let sql = SELECT_TRANSACTIONS;
+
+  if (conditions.length > 0) {
+    sql += ` WHERE ${conditions.join(' AND ')}`;
+  }
+
+  sql += ` ORDER BY ${sort} ${order}, t.id ASC`;
+
+  if (query.limit !== undefined) {
+    const limit = Number(query.limit);
+    const page = Number(query.page || 1);
+    const offset = (page - 1) * limit;
+
+    values.push(limit);
+    sql += ` LIMIT $${values.length}`;
+
+    values.push(offset);
+    sql += ` OFFSET $${values.length}`;
+  }
+
+  const result = await pool.query(sql, values);
 
   return result.rows;
 }
