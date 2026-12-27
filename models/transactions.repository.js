@@ -1,68 +1,116 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { randomUUID } from 'node:crypto';
+import pool from '../db/pool.js';
 
-const FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'transactions.json');
-
-let queue = Promise.resolve();
-
-async function readAll() {
-  try {
-    return JSON.parse(await fs.readFile(FILE, 'utf8'));
-  } catch (err) {
-    if (err.code === 'ENOENT') return [];
-    throw err;
-  }
-}
-
-async function writeAll(items) {
-  await fs.writeFile(FILE, JSON.stringify(items, null, 2));
-}
-
-function enqueue(job) {
-  const task = queue.then(job);
-  queue = task.catch(() => {});
-  return task;
-}
+const SELECT_TRANSACTIONS = `
+  SELECT
+    t.id,
+    t.account_id AS "accountId",
+    t.category_id AS "categoryId",
+    a.name AS account,
+    c.name AS category,
+    t.amount::float8 AS amount,
+    t.amount_kzt::float8 AS "amountKzt",
+    t.type,
+    t.date::text AS date,
+    t.currency,
+    t.note,
+    t.created_at AS "createdAt",
+    t.updated_at AS "updatedAt"
+  FROM transactions t
+  JOIN accounts a ON a.id = t.account_id
+  JOIN categories c ON c.id = t.category_id
+`;
 
 export async function findAll() {
-  return readAll();
+  const result = await pool.query(
+    SELECT_TRANSACTIONS + ' ORDER BY t.date DESC'
+  );
+
+  return result.rows;
 }
 
 export async function findById(id) {
-  const items = await readAll();
-  return items.find((item) => item.id === id) ?? null;
+  const result = await pool.query(
+    SELECT_TRANSACTIONS + ' WHERE t.id::text = $1',
+    [id]
+  );
+
+  return result.rows[0] ?? null;
 }
 
-export function create(data) {
-  return enqueue(async () => {
-    const items = await readAll();
-    const now = new Date().toISOString();
-    const item = { id: randomUUID(), ...data, createdAt: now, updatedAt: now };
-    items.push(item);
-    await writeAll(items);
-    return item;
-  });
+export async function create(data) {
+  const result = await pool.query(
+    `INSERT INTO transactions (
+      account_id,
+      category_id,
+      amount,
+      amount_kzt,
+      type,
+      date,
+      currency,
+      note
+    )
+    VALUES (
+      (SELECT id FROM accounts WHERE name = 'Cash'),
+      (SELECT id FROM categories
+       WHERE name = $1 AND type = $2),
+      $3, $4, $2, $5, $6, $7
+    )
+    RETURNING id`,
+    [
+      data.category,
+      data.type,
+      data.amount,
+      data.amountKzt ?? data.amount,
+      data.date,
+      data.currency,
+      data.note ?? ''
+    ]
+  );
+
+  return findById(result.rows[0].id);
 }
 
-export function update(id, data) {
-  return enqueue(async () => {
-    const items = await readAll();
-    const index = items.findIndex((item) => item.id === id);
-    if (index === -1) return null;
+export async function update(id, data) {
+  const result = await pool.query(
+    `UPDATE transactions
+     SET
+       category_id = (
+         SELECT id FROM categories
+         WHERE name = $1 AND type = $2
+       ),
+       type = $2,
+       amount = $3,
+       amount_kzt = $4,
+       date = $5,
+       currency = $6,
+       note = $7,
+       updated_at = NOW()
+     WHERE id::text = $8
+     RETURNING id`,
+    [
+      data.category,
+      data.type,
+      data.amount,
+      data.amountKzt ?? data.amount,
+      data.date,
+      data.currency,
+      data.note ?? '',
+      id
+    ]
+  );
 
-    items[index] = { ...items[index], ...data, id, updatedAt: new Date().toISOString() };
-    await writeAll(items);
-    return items[index];
-  });
+  if (result.rowCount === 0) {
+    return null;
+  }
+
+  return findById(result.rows[0].id);
 }
 
-export function remove(id) {
-  return enqueue(async () => {
-    const items = await readAll();
-    const filtered = items.filter((item) => item.id !== id);
-    await writeAll(filtered);
-    return filtered.length < items.length;
-  });
+export async function remove(id) {
+  const result = await pool.query(
+    'DELETE FROM transactions WHERE id::text = $1',
+    [id]
+  );
+
+  return result.rowCount > 0;
 }
