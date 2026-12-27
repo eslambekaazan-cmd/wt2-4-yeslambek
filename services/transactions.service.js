@@ -1,4 +1,5 @@
 import * as repository from '../models/transactions.repository.js';
+import { convertToKzt } from './exchange-rate.service.js';
 import {
   TYPES,
   INCOME_CATEGORIES,
@@ -102,12 +103,34 @@ export async function findById(id) {
 
 export async function create(data) {
   checkCategory(data);
-  return repository.create({ ...data, note: data.note ?? '' });
+
+  const conversion = await convertToKzt(
+    data.amount,
+    data.currency
+  );
+
+  return repository.create({
+    ...data,
+    currency: conversion.currency,
+    amountKzt: conversion.amountKzt,
+    note: data.note ?? ''
+  });
 }
 
 export async function update(id, data) {
   checkCategory(data);
-  return repository.update(id, { ...data, note: data.note ?? '' });
+
+  const conversion = await convertToKzt(
+    data.amount,
+    data.currency
+  );
+
+  return repository.update(id, {
+    ...data,
+    currency: conversion.currency,
+    amountKzt: conversion.amountKzt,
+    note: data.note ?? ''
+  });
 }
 
 export async function remove(id) {
