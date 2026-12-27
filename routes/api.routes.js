@@ -1,3 +1,4 @@
+
 import { Router } from 'express';
 import { validateUuid } from '../middlewares/validate-uuid.js';
 import * as controller from '../controllers/api-transactions.controller.js';
@@ -12,8 +13,8 @@ import { transactionSchema } from '../lib/transaction-schema.js';
 
 const router = Router();
 
-router.param('id', validateUuid);
 
+router.param('id', validateUuid);
 
 router.get('/transactions', controller.list);
 router.get('/transactions/:id', loadItem, controller.show);
@@ -37,7 +38,7 @@ router.delete(
   controller.remove
 );
 
-
+// Accounts
 router.get('/accounts', accountsController.list);
 router.get('/accounts/:id', accountsController.show);
 router.post('/accounts', accountsController.create);
@@ -55,12 +56,14 @@ router.post(
   accountsController.createTransaction
 );
 
-
 router.get('/categories', categoriesController.list);
 router.get('/categories/:id', categoriesController.show);
 
 
 router.get('/reports/by-category', reportsController.byCategory);
+
+
+router.get('/external/exchange-rate', exchangeRateController.convert);
 
 
 router.get('/exchange-rate', exchangeRateController.convert);
