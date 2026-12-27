@@ -13,42 +13,43 @@
         {
           "listen": "test",
           "script": {
+            "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 200\", function () {",
-              "    pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
               "});",
               "",
-              "pm.test(\"Response is a JSON array\", function () {",
-              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "pm.test(\"Response contains data and meta\", function () {",
+              "  pm.expect(body).to.have.all.keys(\"data\", \"meta\");",
               "});",
               "",
-              "pm.test(\"Transactions are returned\", function () {",
-              "    pm.expect(pm.response.json().length).to.be.above(0);",
+              "pm.test(\"Data is a non-empty array\", function () {",
+              "  pm.expect(body.data).to.be.an(\"array\").that.is.not.empty;",
               "});",
               "",
               "pm.test(\"Transaction has required fields\", function () {",
-              "    const item = pm.response.json()[0];",
-              "",
-              "    pm.expect(item).to.include.all.keys(",
-              "        \"id\",",
-              "        \"accountId\",",
-              "        \"categoryId\",",
-              "        \"amount\",",
-              "        \"amountKzt\",",
-              "        \"type\",",
-              "        \"category\",",
-              "        \"date\",",
-              "        \"currency\"",
-              "    );",
+              "  pm.expect(body.data[0]).to.include.all.keys(",
+              "    \"id\", \"accountId\", \"categoryId\",",
+              "    \"amount\", \"amountKzt\", \"type\",",
+              "    \"category\", \"date\", \"currency\", \"note\"",
+              "  );",
               "});",
               "",
-              "pm.test(\"Default pagination limit is 10\", function () {",
-              "    pm.expect(pm.response.json().length).to.be.at.most(10);",
+              "pm.test(\"Default pagination is correct\", function () {",
+              "  pm.expect(body.meta.page).to.eql(1);",
+              "  pm.expect(body.meta.limit).to.eql(10);",
+              "  pm.expect(body.data.length).to.be.at.most(10);",
+              "});",
+              "",
+              "pm.test(\"Pagination metadata is correct\", function () {",
+              "  pm.expect(body.meta.total).to.be.at.least(10);",
+              "  pm.expect(body.meta.totalPages).to.eql(",
+              "    Math.ceil(body.meta.total / body.meta.limit)",
+              "  );",
               "});"
-            ],
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {}
+            ]
           }
         }
       ],
@@ -486,34 +487,31 @@
         {
           "listen": "test",
           "script": {
+            "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 200\", function () {",
-              "    pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
               "});",
               "",
               "pm.test(\"Search returns results\", function () {",
-              "    const items = pm.response.json();",
-              "",
-              "    pm.expect(items).to.be.an(\"array\");",
-              "    pm.expect(items.length).to.be.above(0);",
+              "  pm.expect(body.data).to.be.an(\"array\").that.is.not.empty;",
               "});",
               "",
-              "pm.test(\"Results match search query\", function () {",
-              "    pm.response.json().forEach(item => {",
-              "        const text = [",
-              "            item.note,",
-              "            item.category,",
-              "            item.currency,",
-              "            item.type",
-              "        ].join(\" \").toLowerCase();",
+              "pm.test(\"Every result matches search query\", function () {",
+              "  body.data.forEach(item => {",
+              "    const text = [",
+              "      item.note,",
+              "      item.category,",
+              "      item.currency,",
+              "      item.type",
+              "    ].join(\" \").toLowerCase();",
               "",
-              "        pm.expect(text).to.include(\"food\");",
-              "    });",
+              "    pm.expect(text).to.include(\"food\");",
+              "  });",
               "});"
-            ],
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {}
+            ]
           }
         }
       ],
@@ -545,28 +543,25 @@
         {
           "listen": "test",
           "script": {
-            "exec": [
-              "pm.test(\"Status code is 200\", function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "",
-              "pm.test(\"Filtered results are returned\", function () {",
-              "    const items = pm.response.json();",
-              "",
-              "    pm.expect(items).to.be.an(\"array\");",
-              "    pm.expect(items.length).to.be.above(0);",
-              "});",
-              "",
-              "pm.test(\"All transactions match filters\", function () {",
-              "    pm.response.json().forEach(item => {",
-              "        pm.expect(item.type).to.eql(\"expense\");",
-              "        pm.expect(item.category).to.eql(\"food\");",
-              "    });",
-              "});"
-            ],
             "type": "text/javascript",
-            "packages": {},
-            "requests": {}
+            "exec": [
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Filtered results are not empty\", function () {",
+              "  pm.expect(body.data).to.be.an(\"array\").that.is.not.empty;",
+              "});",
+              "",
+              "pm.test(\"All results match filters\", function () {",
+              "  body.data.forEach(item => {",
+              "    pm.expect(item.type).to.eql(\"expense\");",
+              "    pm.expect(item.category).to.eql(\"food\");",
+              "  });",
+              "});"
+            ]
           }
         }
       ],
@@ -602,26 +597,23 @@
         {
           "listen": "test",
           "script": {
+            "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 200\", function () {",
-              "    pm.response.to.have.status(200);",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
               "});",
               "",
-              "pm.test(\"Transactions are sorted by amount ASC\", function () {",
-              "    const items = pm.response.json();",
+              "pm.test(\"Amounts are sorted ascending\", function () {",
+              "  pm.expect(body.data.length).to.be.above(1);",
               "",
-              "    pm.expect(items.length).to.be.at.least(2);",
-              "",
-              "    for (let i = 1; i < items.length; i++) {",
-              "        pm.expect(items[i].amount).to.be.at.least(",
-              "            items[i - 1].amount",
-              "        );",
-              "    }",
+              "  for (let i = 1; i < body.data.length; i++) {",
+              "    pm.expect(body.data[i].amount)",
+              "      .to.be.at.least(body.data[i - 1].amount);",
+              "  }",
               "});"
-            ],
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {}
+            ]
           }
         }
       ],
@@ -657,26 +649,32 @@
         {
           "listen": "test",
           "script": {
-            "exec": [
-              "pm.test(\"Status code is 200\", function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "",
-              "pm.test(\"Page contains 3 transactions\", function () {",
-              "    pm.expect(pm.response.json().length).to.eql(3);",
-              "});",
-              "",
-              "pm.test(\"Save first page IDs\", function () {",
-              "    const ids = pm.response.json().map(item => item.id);",
-              "",
-              "    pm.collectionVariables.set(",
-              "        \"page1Ids\", JSON.stringify(ids)",
-              "    );",
-              "});"
-            ],
             "type": "text/javascript",
-            "packages": {},
-            "requests": {}
+            "exec": [
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Page contains three transactions\", function () {",
+              "  pm.expect(body.data).to.have.lengthOf(3);",
+              "});",
+              "",
+              "pm.test(\"Page 1 metadata is correct\", function () {",
+              "  pm.expect(body.meta.page).to.eql(1);",
+              "  pm.expect(body.meta.limit).to.eql(3);",
+              "  pm.expect(body.meta.total).to.be.at.least(10);",
+              "  pm.expect(body.meta.totalPages).to.eql(",
+              "    Math.ceil(body.meta.total / 3)",
+              "  );",
+              "});",
+              "",
+              "pm.collectionVariables.set(",
+              "  \"page1Ids\",",
+              "  JSON.stringify(body.data.map(item => item.id))",
+              ");"
+            ]
           }
         }
       ],
@@ -712,32 +710,38 @@
         {
           "listen": "test",
           "script": {
-            "exec": [
-              "pm.test(\"Status code is 200\", function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "",
-              "pm.test(\"Page contains 3 transactions\", function () {",
-              "    pm.expect(pm.response.json().length).to.eql(3);",
-              "});",
-              "",
-              "pm.test(\"Pages contain different transactions\", function () {",
-              "    const page1Ids = JSON.parse(",
-              "        pm.collectionVariables.get(\"page1Ids\")",
-              "    );",
-              "",
-              "    const page2Ids = pm.response.json().map(",
-              "        item => item.id",
-              "    );",
-              "",
-              "    page2Ids.forEach(id => {",
-              "        pm.expect(page1Ids).not.to.include(id);",
-              "    });",
-              "});"
-            ],
             "type": "text/javascript",
-            "packages": {},
-            "requests": {}
+            "exec": [
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Page contains three transactions\", function () {",
+              "  pm.expect(body.data).to.have.lengthOf(3);",
+              "});",
+              "",
+              "pm.test(\"Page 2 metadata is correct\", function () {",
+              "  pm.expect(body.meta.page).to.eql(2);",
+              "  pm.expect(body.meta.limit).to.eql(3);",
+              "  pm.expect(body.meta.totalPages).to.eql(",
+              "    Math.ceil(body.meta.total / 3)",
+              "  );",
+              "});",
+              "",
+              "pm.test(\"Pages do not contain duplicate IDs\", function () {",
+              "  const firstPage = JSON.parse(",
+              "    pm.collectionVariables.get(\"page1Ids\") || \"[]\"",
+              "  );",
+              "",
+              "  pm.expect(firstPage).to.have.lengthOf(3);",
+              "",
+              "  body.data.forEach(item => {",
+              "    pm.expect(firstPage).not.to.include(item.id);",
+              "  });",
+              "});"
+            ]
           }
         }
       ],
@@ -1970,6 +1974,35 @@
           ]
         }
       },
+      "response": []
+    },
+    {
+      "name": "37 - Invalid Transaction UUID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/transactions/abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Invalid UUID error is returned\", function () {",
+              "  pm.expect(body.error).to.eql(\"ValidationError\");",
+              "  pm.expect(body.message).to.include(\"UUID\");",
+              "});"
+            ]
+          }
+        }
+      ],
       "response": []
     }
   ],
