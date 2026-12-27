@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as controller from '../controllers/api-transactions.controller.js';
 import * as accountsController from '../controllers/accounts.controller.js';
 import * as categoriesController from '../controllers/categories.controller.js';
+import * as reportsController from '../controllers/reports.controller.js';
 import { apiCalculate } from '../controllers/calculator.controller.js';
 import { loadItem } from '../middlewares/load-item.js';
 import { validate } from '../middlewares/validate.js';
@@ -38,7 +39,6 @@ router.get('/accounts/:id', accountsController.show);
 router.post('/accounts', accountsController.create);
 router.delete('/accounts/:id', accountsController.remove);
 
-
 router.get(
   '/accounts/:id/transactions',
   accountsController.listTransactions
@@ -53,6 +53,9 @@ router.post(
 
 router.get('/categories', categoriesController.list);
 router.get('/categories/:id', categoriesController.show);
+
+
+router.get('/reports/by-category', reportsController.byCategory);
 
 
 router.get('/calculate', apiCalculate);
